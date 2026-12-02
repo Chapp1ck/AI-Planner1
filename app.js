@@ -17,7 +17,7 @@
 // Адрес бэкенда ИИ. Если backend отдаёт этот Mini App и API на одном origin, относительный путь подойдёт.
 // Если backend на отдельном домене, замените на https://YOUR-BACKEND.example/api/ai/decompose.
 // Никогда не класть сюда ключи ИИ или Telegram bot token.
-const AI_API_URL = 'https://swift-jars-poke.loca.lt/';
+const AI_API_URL = '/api/ai/decompose';
 
 // Версия фронтенда (для отладки).
 const APP_VERSION = '0.1.0';
