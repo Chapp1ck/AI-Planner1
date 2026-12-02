@@ -1,0 +1,445 @@
+/* =====================================================================
+   styles.css — стили Telegram Mini App «Планировщик задач»
+   Используются официальные переменные темы Telegram: --tg-theme-*
+   ===================================================================== */
+
+/* ---------- 1. Базовые переменные и fallback-тема ---------- */
+:root {
+  /* Цветовая схема */
+  color-scheme: light dark;
+
+  /* Официальные переменные Telegram. SDK переопределит их inline.
+     Значения здесь — запасные, если открыть страницу вне Telegram. */
+  --tg-theme-bg-color: #ffffff;
+  --tg-theme-text-color: #000000;
+  --tg-theme-hint-color: #707579;
+  --tg-theme-link-color: #2481cc;
+  --tg-theme-button-color: #2481cc;
+  --tg-theme-button-text-color: #ffffff;
+  --tg-theme-secondary-bg-color: #f1f1f1;
+  --tg-theme-header-bg-color: #ffffff;
+  --tg-theme-accent-text-color: #2481cc;
+  --tg-theme-section-bg-color: #ffffff;
+  --tg-theme-section-header-text-color: #2481cc;
+  --tg-theme-subtitle-text-color: #707579;
+  --tg-theme-destructive-text-color: #d14343;
+
+  /* Наши производные переменные */
+  --app-bg: var(--tg-theme-bg-color, #ffffff);
+  --app-text: var(--tg-theme-text-color, #000000);
+  --app-hint: var(--tg-theme-hint-color, #707579);
+  --app-surface: var(--tg-theme-section-bg-color, var(--tg-theme-secondary-bg-color, #f1f1f1));
+  --app-surface-2: var(--tg-theme-secondary-bg-color, #f1f1f1);
+  --app-header-bg: var(--tg-theme-header-bg-color, var(--tg-theme-bg-color, #ffffff));
+  --app-accent: var(--tg-theme-link-color, var(--tg-theme-button-color, #2481cc));
+  --app-button-bg: var(--tg-theme-button-color, #2481cc);
+  --app-button-text: var(--tg-theme-button-text-color, #ffffff);
+  --app-border: rgba(127, 127, 127, 0.18);
+  --app-danger: var(--tg-theme-destructive-text-color, #d14343);
+  --app-radius: 16px;
+  --app-radius-sm: 12px;
+  --app-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.06);
+
+  /* Безопасные зоны: Telegram + системные env() */
+  --app-safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px));
+  --app-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+  --app-safe-left: max(env(safe-area-inset-left, 0px), var(--tg-safe-area-inset-left, 0px));
+  --app-safe-right: max(env(safe-area-inset-right, 0px), var(--tg-safe-area-inset-right, 0px));
+
+  /* Высота вьюпорта Telegram (если SDK не задал --tg-viewport-stable-height) */
+  --app-viewport-height: var(--tg-viewport-stable-height, 100dvh);
+
+  /* Типографика */
+  --app-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+              "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+
+/* Запасная тёмная тема вне Telegram (внутри Telegram сработает переменная SDK). */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tg-theme-bg-color: #0e1621;
+    --tg-theme-text-color: #ffffff;
+    --tg-theme-hint-color: #8a9aab;
+    --tg-theme-link-color: #6ab7f5;
+    --tg-theme-button-color: #4fa3e3;
+    --tg-theme-button-text-color: #ffffff;
+    --tg-theme-secondary-bg-color: #17212b;
+    --tg-theme-header-bg-color: #17212b;
+    --tg-theme-section-bg-color: #17212b;
+    --tg-theme-subtitle-text-color: #8a9aab;
+    --tg-theme-destructive-text-color: #ec6a5e;
+    --app-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+  }
+}
+
+/* ---------- 2. Сброс и базовые стили ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+* { margin: 0; padding: 0; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  min-height: 100%;
+  /* Не даём iOS «резинке» конфликтовать с Mini App */
+  overscroll-behavior: none;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: var(--app-font);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent; /* убираем синюю подсветку тапов */
+  touch-action: manipulation;               /* быстрее реакция, без двойного зума */
+  overscroll-behavior: none;
+}
+
+img, svg { display: block; max-width: 100%; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: none; }
+a { color: var(--app-accent); }
+
+/* Скрытый элемент для скринридеров */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Атрибут hidden всегда скрывает */
+[hidden] { display: none !important; }
+
+/* ---------- 3. Каркас приложения ---------- */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--app-viewport-height, 100dvh);
+  background: var(--app-bg);
+  color: var(--app-text);
+  padding-left: var(--app-safe-left);
+  padding-right: var(--app-safe-right);
+}
+
+/* ===================== Шапка ===================== */
+.app__header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(var(--app-safe-top) + 10px) 16px 10px;
+  background: var(--app-header-bg);
+  border-bottom: 1px solid var(--app-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.app__brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.app__logo { font-size: 20px; line-height: 1; }
+.app__title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.user__avatar {
+  width: 32px; height: 32px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: var(--app-surface-2);
+  color: var(--app-text);
+  font-size: 13px; font-weight: 600;
+  flex: 0 0 auto;
+}
+.user__name {
+  font-size: 14px; font-weight: 500;
+  max-width: 140px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ===================== Основная область ===================== */
+.app__main {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14px 14px 24px;
+}
+
+.section { display: block; }
+
+.section__head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+.section__title { font-size: 15px; font-weight: 600; color: var(--app-hint); letter-spacing: .01em; }
+
+.counter {
+  min-width: 24px; height: 24px; padding: 0 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px;
+  background: var(--app-surface-2);
+  color: var(--app-hint);
+  font-size: 12px; font-weight: 600;
+}
+
+/* ===================== Список задач / карточки ===================== */
+.task-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Красивая карточка задачи */
+.task-card {
+  position: relative;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  padding: 14px 14px 12px;
+  transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+}
+.task-card:hover { box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.08); }
+.task-card:active { transform: scale(.995); }
+
+.task-card__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.task-card__check { margin-top: 2px; }
+
+/* Нативный чекбокс, стилизованный */
+.check {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--app-border);
+  background: var(--app-bg);
+  display: inline-grid; place-content: center;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background .15s ease, border-color .15s ease;
+}
+.check::after {
+  content: "";
+  width: 11px; height: 6px;
+  border-left: 2px solid var(--app-button-text);
+  border-bottom: 2px solid var(--app-button-text);
+  transform: rotate(-45deg) scale(0);
+  transition: transform .12s ease;
+  margin-top: -2px;
+}
+.check:checked { background: var(--app-button-bg); border-color: var(--app-button-bg); }
+.check:checked::after { transform: rotate(-45deg) scale(1); }
+.check:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+
+.task-card__main { flex: 1 1 auto; min-width: 0; }
+
+.task-card__title {
+  font-size: 15px; font-weight: 600; line-height: 1.3;
+  word-wrap: break-word; overflow-wrap: anywhere;
+}
+.task-card__actions { display: flex; gap: 4px; flex: 0 0 auto; }
+
+/* Кнопки-иконки */
+.icon-btn {
+  width: 36px; height: 36px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px;
+  color: var(--app-hint);
+  transition: background .15s ease, color .15s ease;
+}
+.icon-btn:hover { background: var(--app-surface-2); color: var(--app-text); }
+.icon-btn:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+.icon-btn--danger:hover { color: var(--app-danger); }
+
+.task-card__body { margin-top: 6px; }
+.task-card__desc {
+  font-size: 13.5px; color: var(--app-hint); line-height: 1.4;
+  word-wrap: break-word; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.task-card__meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-top: 10px;
+}
+
+/* Бейджи */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600; line-height: 1;
+  padding: 5px 8px; border-radius: 999px;
+  border: 1px solid var(--app-border);
+  color: var(--app-hint); background: var(--app-surface-2);
+  white-space: nowrap;
+}
+
+.priority { border: none; }
+.priority--high   { color: var(--app-danger, #d14343); background: rgba(209, 67, 67, .12); }
+.priority--medium { color: #b47900; background: rgba(245, 166, 35, .14); }
+.priority--low    { color: var(--app-hint); background: var(--app-surface-2); }
+
+.due { color: var(--app-hint); }
+
+/* Теги */
+.task-card__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag {
+  font-size: 11px; padding: 3px 8px; border-radius: 8px;
+  background: var(--app-surface-2); color: var(--app-hint);
+}
+
+/* Подзадачи */
+.subtasks { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.subtask { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--app-hint); }
+.subtask__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--app-border); flex: 0 0 auto; }
+.subtask.is-done .subtask__text { text-decoration: line-through; opacity: .7; }
+.subtask.is-done .subtask__dot { background: var(--app-button-bg); }
+
+/* Выполненная задача */
+.task-card.is-done { opacity: .55; }
+.task-card.is-done .task-card__title { text-decoration: line-through; }
+
+/* ===================== Пустое состояние ===================== */
+.empty-state {
+  text-align: center;
+  padding: 36px 20px;
+  border: 1px dashed var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--app-surface);
+}
+.empty-state__icon { font-size: 34px; margin-bottom: 8px; }
+.empty-state__title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.empty-state__text { font-size: 13.5px; color: var(--app-hint); max-width: 320px; margin: 0 auto; }
+
+/* ===================== Нижняя панель ввода ===================== */
+.add-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px calc(var(--app-safe-bottom) + 10px);
+  background: var(--app-header-bg);
+  border-top: 1px solid var(--app-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.field { flex: 1 1 auto; min-width: 0; }
+
+.field__input {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+  border-radius: var(--app-radius-sm);
+  border: 1px solid var(--app-border);
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-size: 16px; /* важно для iOS: не зумить при фокусе */
+  line-height: 1.3;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.field__input::placeholder { color: var(--app-hint); }
+.field__input:focus {
+  outline: none;
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px rgba(36, 129, 204, .18);
+}
+
+/* ===================== Кнопки ===================== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 16px;
+  border-radius: var(--app-radius-sm);
+  font-size: 14px; font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  transition: transform .12s ease, opacity .15s ease, background .15s ease;
+}
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+
+.btn--primary {
+  background: var(--app-button-bg);
+  color: var(--app-button-text);
+}
+.btn--primary:hover:not(:disabled) { filter: brightness(1.05); }
+
+.btn__label { line-height: 1; }
+
+/* Спиннер */
+.btn__spinner {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===================== Тост ===================== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--app-safe-bottom) + 84px);
+  transform: translateX(-50%);
+  z-index: 50;
+  max-width: calc(100% - 24px);
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--app-text);
+  color: var(--app-bg);
+  font-size: 13px; font-weight: 500;
+  box-shadow: 0 6px 24px rgba(0,0,0,.25);
+}
+
+/* ===================== Адаптив ===================== */
+@media (max-width: 380px) {
+  .app__title { font-size: 16px; }
+  .user__name { max-width: 96px; }
+  .btn { padding: 0 12px; font-size: 13px; }
+  .app__main { padding: 12px 12px 22px; }
+}
+
+@media (min-width: 760px) {
+  .task-list { /* можно включить сетку для Kanban-доски на этапе 3 */
+    /* display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); */
+  }
+}
+
+/* Комфорт для людей, не любящих анимации */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
